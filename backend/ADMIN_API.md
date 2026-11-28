@@ -1,91 +1,123 @@
-# Admin API - phần BE của Thiện
+# Admin API
 
-Tất cả endpoint dưới đây yêu cầu phiên đăng nhập có role `ADMIN`. Request thay đổi dữ liệu cần gửi cookie phiên và CSRF token theo `/api/auth/csrf`.
+All endpoints below require an authenticated session with the role `ADMIN`. Requests
+that change data must send the session cookie and the CSRF token obtained from
+`/api/auth/csrf`.
 
-## Tài khoản
+## Contents
 
-| Method | URL | Mục đích |
+1. [Accounts](#1-accounts)
+2. [Advisor Assignment](#2-advisor-assignment)
+3. [Dashboard and Appointments](#3-dashboard-and-appointments)
+4. [AI Reports](#4-ai-reports)
+5. [Majors](#5-majors)
+6. [Courses](#6-courses)
+7. [Academic Rules](#7-academic-rules)
+
+---
+
+## 1. Accounts
+
+| Method | URL | Purpose |
 | --- | --- | --- |
-| GET | `/api/admin/users?role=STUDENT&status=ACTIVE&majorId=uuid&search=&page=0&size=20&sort=createdAt,desc` | Danh sách, lọc, phân trang; `majorId` tùy chọn, khi dùng chỉ trả tài khoản Student thuộc ngành đó |
-| GET | `/api/admin/users/{id}` | Chi tiết tài khoản và thông tin học thuật hiện có |
-| PATCH | `/api/admin/users/{id}/status` | Đổi trạng thái với body `{"status":"SUSPENDED"}` hoặc `ACTIVE` |
-| POST | `/api/admin/users/status` | Bulk action với `{"userIds":["uuid"],"status":"SUSPENDED"}` |
+| GET | `/api/admin/users?role=STUDENT&status=ACTIVE&majorId=uuid&search=&page=0&size=20&sort=createdAt,desc` | List accounts with filtering and pagination. `majorId` is optional and returns only Student accounts in that major. |
+| GET | `/api/admin/users/{id}` | Account details and existing academic information. |
+| PATCH | `/api/admin/users/{id}/status` | Change status with body `{"status":"SUSPENDED"}` or `ACTIVE`. |
+| POST | `/api/admin/users/status` | Bulk action with `{"userIds":["uuid"],"status":"SUSPENDED"}`. |
 
-User Accounts là read-only đối với thông tin hồ sơ. Hệ thống không lưu hoặc cung cấp ảnh đại diện; giao diện dùng chữ viết tắt từ tên người dùng.
+User Accounts are read-only with respect to profile information. The system does not
+store or serve avatar images; the interface renders initials derived from the user's
+name.
 
-## Phân công advisor
+## 2. Advisor Assignment
 
-| Method | URL | Mục đích |
+| Method | URL | Purpose |
 | --- | --- | --- |
-| GET | `/api/admin/assignments/advisors` | Advisor và số sinh viên đang phụ trách |
-| GET | `/api/admin/assignments/advisors/{advisorId}` | Chi tiết advisor và sinh viên hiện tại |
-| GET | `/api/admin/assignments/cohorts` | Danh sách cohort lấy từ `curriculum_versions.version` |
-| GET | `/api/admin/assignments/students?cohort=K17&unassignedOnly=true` | Sinh viên theo cohort |
-| GET | `/api/admin/assignments/students/{studentId}/history` | Lịch sử advisor của sinh viên |
-| POST | `/api/admin/assignments/assign` | Gán/chuyển advisor: `{"studentIds":["uuid"],"advisorId":"uuid"}` |
-| POST | `/api/admin/assignments/auto-assign/preview` | Xem phân bổ dự kiến: `{"cohort":"K17","advisorIds":["uuid"]}` |
-| POST | `/api/admin/assignments/auto-assign/confirm` | Xác nhận phân bổ trên dữ liệu hiện tại |
+| GET | `/api/admin/assignments/advisors` | Advisors and the number of students they currently supervise. |
+| GET | `/api/admin/assignments/advisors/{advisorId}` | Advisor details and current students. |
+| GET | `/api/admin/assignments/cohorts` | Cohort list, derived from `curriculum_versions.version`. |
+| GET | `/api/admin/assignments/students?cohort=K17&unassignedOnly=true` | Students grouped by cohort. |
+| GET | `/api/admin/assignments/students/{studentId}/history` | Advisor assignment history for a student. |
+| POST | `/api/admin/assignments/assign` | Assign or transfer an advisor: `{"studentIds":["uuid"],"advisorId":"uuid"}`. |
+| POST | `/api/admin/assignments/auto-assign/preview` | Preview the expected distribution: `{"cohort":"K17","advisorIds":["uuid"]}`. |
+| POST | `/api/admin/assignments/auto-assign/confirm` | Confirm the distribution against the current data. |
 
-Preview không giữ chỗ. Confirm khóa sinh viên và advisor, chỉ gán sinh viên chưa có advisor. Chuyển advisor lưu lịch sử, chuyển open advising requests, hủy future scheduled sessions của advisor cũ và thông báo cho sinh viên.
+Preview does not reserve a slot. Confirm locks the students and advisors, and assigns
+only students who do not yet have an advisor. Transferring an advisor records the
+history, moves open advising requests, cancels future scheduled sessions of the
+previous advisor, and notifies the students.
 
-## Dashboard và appointment
+For the full contract, including cohort-based assignment and notification handling,
+see [advisor-assignment-api.md](advisor-assignment-api.md).
 
-| Method | URL | Mục đích |
+## 3. Dashboard and Appointments
+
+| Method | URL | Purpose |
 | --- | --- | --- |
-| GET | `/api/admin/majors` | Danh sách `{id, code, name}` cho bộ lọc ngành |
-| GET | `/api/admin/dashboard/accounts` | Số Student, Advisor và cohort |
-| GET | `/api/admin/dashboard/new-students?startMonth=2025-07&endMonth=2026-06&majorId=uuid` | Số tài khoản Student mới theo tháng; `majorId` tùy chọn |
-| GET | `/api/admin/appointments?status=SCHEDULED&search=&page=0&size=20` | Danh sách appointment |
-| GET | `/api/admin/appointments/summary` | Tổng số theo trạng thái |
-| GET | `/api/admin/appointments/{id}` | Chi tiết appointment chỉ đọc |
+| GET | `/api/admin/majors` | List of `{id, code, name}` for the major filter. |
+| GET | `/api/admin/dashboard/accounts` | Counts of Student, Advisor, and cohort accounts. |
+| GET | `/api/admin/dashboard/new-students?startMonth=2025-07&endMonth=2026-06&majorId=uuid` | Count of new Student accounts per month. `majorId` is optional. |
+| GET | `/api/admin/appointments?status=SCHEDULED&search=&page=0&size=20` | Appointment list. |
+| GET | `/api/admin/appointments/summary` | Totals grouped by status. |
+| GET | `/api/admin/appointments/{id}` | Read-only appointment details. |
 
-Thống kê appointment hiện đọc từ bảng `advising_sessions`. Bảng này dùng trạng thái `SCHEDULED`, chưa phải mô hình booking 30 phút đã chốt.
+Appointment statistics currently read from the `advising_sessions` table, which uses
+the `SCHEDULED` status and does not yet implement the finalized 30-minute booking
+model.
 
-## AI reports
+## 4. AI Reports
 
-Trước khi gọi các endpoint AI report, DBA cần chạy `sql/2026-10-15_admin_ai_reports.sql` trên DB `faaps` bằng tài khoản có quyền tạo bảng. Migration tạo một ticket cho một hội thoại và nhiều response bị báo cáo trong ticket.
+Before calling the AI report endpoints, the DBA must run
+`sql/2026-10-15_admin_ai_reports.sql` against the `faaps` database using an account
+that has permission to create tables. The migration creates one ticket per reported
+conversation, with one or more reported responses attached to that ticket.
 
-| Method | URL | Mục đích |
+| Method | URL | Purpose |
 | --- | --- | --- |
-| GET | `/api/admin/ai-reports?status=PENDING&search=&page=0&size=20` | Danh sách report; dashboard gọi với `PENDING` |
-| GET | `/api/admin/ai-reports/{id}` | Report, toàn bộ hội thoại, cờ response bị báo cáo và nguồn RAG |
-| POST | `/api/admin/ai-reports/{id}/resolve` | Body `{"status":"RESOLVED","resolutionNote":"..."}`; cũng hỗ trợ `DISMISSED` |
+| GET | `/api/admin/ai-reports?status=PENDING&search=&page=0&size=20` | Report list. The dashboard calls it with `PENDING`. |
+| GET | `/api/admin/ai-reports/{id}` | Report, the full conversation, the flagged responses, and the RAG sources. |
+| POST | `/api/admin/ai-reports/{id}/resolve` | Body `{"status":"RESOLVED","resolutionNote":"..."}`. Also supports `DISMISSED`. |
 
-Các list API trả `items`, `page`, `size`, `totalElements`, `totalPages`. Dữ liệu mới do Student tạo ticket là phần API Student, chưa nằm trong các endpoint Admin này.
+## Response Conventions
 
-## Ngành học (Majors)
+List APIs return `items`, `page`, `size`, `totalElements`, and `totalPages`. Data
+created by students through the Student API is not included in these Admin endpoints.
 
-| Method | URL | Mục đích |
+---
+
+## 5. Majors
+
+| Method | URL | Purpose |
 | --- | --- | --- |
-| GET | `/api/admin/majors/paged?cohort=&status=ACTIVE&search=&page=0&size=20&sort=createdAt,desc` | Danh sách ngành học, lọc theo cohort, trạng thái, phân trang |
-| GET | `/api/admin/majors/{id}` | Chi tiết ngành học |
-| POST | `/api/admin/majors` | Tạo ngành học mới: `{"code":"SE","name":"Software Engineering","totalCredits":140,"durationYears":4.0,"status":"ACTIVE","cohort":"K18"}` |
-| PUT | `/api/admin/majors/{id}` | Cập nhật thông tin ngành học |
-| DELETE | `/api/admin/majors/{id}` | Xóa ngành học (kiểm tra ràng buộc sinh viên và curriculum) |
-| POST | `/api/admin/majors/bulk-delete` | Xóa hàng loạt: `{"ids":["uuid"]}` |
+| GET | `/api/admin/majors/paged?cohort=&status=ACTIVE&search=&page=0&size=20&sort=createdAt,desc` | Major list with cohort, status, and pagination filters. |
+| GET | `/api/admin/majors/{id}` | Major details. |
+| POST | `/api/admin/majors` | Create a major: `{"code":"SE","name":"Software Engineering","totalCredits":140,"durationYears":4.0,"status":"ACTIVE","cohort":"K18"}`. |
+| PUT | `/api/admin/majors/{id}` | Update major information. |
+| DELETE | `/api/admin/majors/{id}` | Delete a major, subject to student and curriculum references. |
+| POST | `/api/admin/majors/bulk-delete` | Bulk delete: `{"ids":["uuid"]}`. |
 
-## Môn học (Courses)
+## 6. Courses
 
-| Method | URL | Mục đích |
+| Method | URL | Purpose |
 | --- | --- | --- |
-| GET | `/api/admin/courses?search=&status=ACTIVE&categoryId=&page=0&size=20&sort=code,asc` | Danh sách môn học |
-| GET | `/api/admin/courses/categories` | Danh sách khối kiến thức/danh mục môn học |
-| GET | `/api/admin/courses/{id}` | Chi tiết môn học và danh sách môn tiên quyết/song hành |
-| POST | `/api/admin/courses` | Tạo môn học mới kèm môn tiên quyết |
-| PUT | `/api/admin/courses/{id}` | Cập nhật môn học và môn tiên quyết |
-| DELETE | `/api/admin/courses/{id}` | Xóa môn học (kiểm tra ràng buộc môn tiên quyết và curriculum) |
-| POST | `/api/admin/courses/bulk-delete` | Xóa hàng loạt môn học |
-| POST | `/api/admin/courses/import/preview` | Upload file Excel (.xlsx), kiểm tra schema, mã trùng, trả kết quả preview và lỗi |
-| POST | `/api/admin/courses/import/confirm` | Xác nhận và lưu danh sách môn học hợp lệ vào DB |
+| GET | `/api/admin/courses?search=&status=ACTIVE&categoryId=&page=0&size=20&sort=code,asc` | Course list. |
+| GET | `/api/admin/courses/categories` | Course categories. |
+| GET | `/api/admin/courses/{id}` | Course details with the list of prerequisites and equivalents. |
+| POST | `/api/admin/courses` | Create a course with prerequisites. |
+| PUT | `/api/admin/courses/{id}` | Update a course and its prerequisites. |
+| DELETE | `/api/admin/courses/{id}` | Delete a course, subject to prerequisite and curriculum references. |
+| POST | `/api/admin/courses/bulk-delete` | Bulk delete courses. |
+| POST | `/api/admin/courses/import/preview` | Upload an Excel file (`.xlsx`) to validate the schema and duplicate codes, and return a preview with errors. |
+| POST | `/api/admin/courses/import/confirm` | Confirm and persist the valid courses to the database. |
 
-## Quy chế học vụ (Academic Rules)
+## 7. Academic Rules
 
-| Method | URL | Mục đích |
+| Method | URL | Purpose |
 | --- | --- | --- |
-| GET | `/api/admin/academic-rules?search=&status=ACTIVE&policyType=&curriculumVersionId=&page=0&size=20` | Danh sách quy chế học vụ |
-| GET | `/api/admin/academic-rules/types` | Danh sách các loại quy chế hỗ trợ |
-| GET | `/api/admin/academic-rules/{id}` | Chi tiết quy chế học vụ |
-| POST | `/api/admin/academic-rules` | Tạo quy chế mới cho khung chương trình |
-| PUT | `/api/admin/academic-rules/{id}` | Cập nhật quy chế học vụ |
-| PATCH | `/api/admin/academic-rules/{id}/status` | Bật/tắt trạng thái hiệu lực: `{"isActive":true}` |
-| DELETE | `/api/admin/academic-rules/{id}` | Xóa quy chế học vụ |
+| GET | `/api/admin/academic-rules?search=&status=ACTIVE&policyType=&curriculumVersionId=&page=0&size=20` | Academic rule list. |
+| GET | `/api/admin/academic-rules/types` | Supported academic rule types. |
+| GET | `/api/admin/academic-rules/{id}` | Academic rule details. |
+| POST | `/api/admin/academic-rules` | Create a rule for a curriculum version. |
+| PUT | `/api/admin/academic-rules/{id}` | Update an academic rule. |
+| PATCH | `/api/admin/academic-rules/{id}/status` | Toggle the active state: `{"isActive":true}`. |
+| DELETE | `/api/admin/academic-rules/{id}` | Delete an academic rule. |

@@ -5,6 +5,25 @@ Mandatory reading for every agent and developer **before** changing any UI in th
 was refactored onto in November 2026. When a rule and existing code disagree, the rule wins; fix the
 code you touch, but do not start unrelated drive-by rewrites.
 
+## Contents
+
+1. [Scope of a UI Change](#1-scope-of-a-ui-change)
+2. [Color](#2-color)
+3. [Shape and Elevation](#3-shape-and-elevation)
+4. [Typography](#4-typography)
+5. [Icons](#5-icons)
+6. [Shared Components](#6-shared-components-use-them-do-not-copy-them)
+7. [Layout](#7-layout)
+   - [Admin Portal (contained, 100vh)](#admin-portal-contained-100vh)
+   - [Page Anatomy: Admin Overview / Dashboard](#page-anatomy-admin-overview-dashboard)
+   - [Page Anatomy: Admin List Pages](#page-anatomy-admin-list-pages)
+   - [Spacing and Controls](#spacing-and-controls)
+   - [Dialogs](#dialogs)
+   - [Tables and Pagination](#tables-and-pagination)
+8. [Motion](#8-motion)
+9. [Dark Mode](#9-dark-mode)
+10. [Verification Before Completion](#10-verification-before-completion)
+
 ---
 
 ## 1. Scope of a UI change

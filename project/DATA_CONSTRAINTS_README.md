@@ -97,7 +97,7 @@ For exact regex patterns, see [REGEX_README.md](./REGEX_README.md).
 | `code` | Yes | String | Unique, 1-50 characters, FLM-compatible pattern (for example `CSD201`, `SSL101c`, `PEN`, `PHE_COM*1`, `IoT_GRA_ELE`, `NWC203c/NWC204`). Preserves case. |
 | `name` | Yes | String | 3-255 characters |
 | `credits` | Yes | Integer | BE: `0..30`. FE and catalogue rule: `{0, 2, 3, 4, 6, 9, 10, 12}` |
-| `categoryId` | Yes | UUID | Must exist in `course_categories` (`PREP`, `GEN`, `FOUND`, `CORE`, `SPEC`, `OJT`, `CAP`) |
+| `categoryId` | Yes | UUID | Must exist in `course_categories`. The seven default FLM knowledge blocks are `PREP`, `GEN`, `FOUND`, `CORE`, `SPEC`, `OJT`, `CAP`; the local seed also keeps `MATH` (foundational mathematics) because the seeded courses already point at it. |
 | `status` | No | Enum | `ACTIVE` \| `INACTIVE` (default `ACTIVE`) |
 | `materialLink` | No | URL | Max 500 characters. Empty or a valid `http://` / `https://` URL. |
 | `prerequisiteIds` | No | List of UUID | Valid active courses. No self-reference and **no circular dependency cycles**. |

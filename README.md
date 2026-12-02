@@ -25,6 +25,7 @@ Project documentation for FAAPS, kept apart from the code repositories.
 | [advisor-assignment-api.md](backend/advisor-assignment-api.md) | Advisor assignment API contract and database migrations |
 | [advisor-assignment-ui-handoff.md](backend/advisor-assignment-ui-handoff.md) | Advisor assignment UI handoff notes |
 | [ADMIN_REVIEW_CHANGES.md](backend/ADMIN_REVIEW_CHANGES.md) | Admin review migration notes (historical) |
+| [APPOINTMENT_TIME_TESTING.md](backend/APPOINTMENT_TIME_TESTING.md) | Appointment time gates and how to test them locally without waiting |
 
 ## Frontend (`frontend/`)
 
